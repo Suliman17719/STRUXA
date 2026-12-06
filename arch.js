@@ -108,6 +108,26 @@ function stateValues(sys,rhs,freeVals){/* solve pivot variables for the right-ha
  vars.forEach((v,j)=>{const r=E.pivRow[j];if(r!==undefined){let s=E.R[r][vars.length];for(const f of E.free)s-=E.R[r][f]*(freeVals[vars[f]]||0);u[v]=s}});
  return{u,E}}
 
+
+/* Deformed shape of the whole axis: kinematic integration of the curvature M/EI and the axial strain N/EA (small displacements).
+   Unknown rigid rotations (free base rotation, hinges) are fixed by the support conditions at the right end (least squares). */
+function deform(sol){const ac=sol.ac,G=sol.G,N=G.N,F=sol.F,nn=N.length,ne=G.E.length;
+ const el=G.E.map(e=>{const a=N[e.k],b=N[e.k+1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1e-12;return{t:[dx/L,dy/L],n:[-dy/L,dx/L],ds:e.ds,EI:e.EI,EA:e.EA}});
+ const ph=[0];el.forEach((e,k)=>ph.push(ph[k]+e.ds*(F.M[k]/e.EI+F.M[k+1]/e.EI)/2));
+ const integ=(j,base)=>{const d=[[0,0]];el.forEach((e,k)=>{const phe=base?(ph[k]+ph[k+1])/2:0,off=j!=null&&k>=j?1:0,eps=base&&ac.axial?(F.NR[k]+F.NL[k+1])/2/e.EA:0,a=phe+off,p=d[k];d.push([p[0]+e.ds*(eps*e.t[0]+a*e.n[0]),p[1]+e.ds*(eps*e.t[1]+a*e.n[1])])});return d};
+ const d0=integ(null,true),fixedBase=ac.cols?ac.base=='fixed':ac.type=='fixed',U=[];
+ if(!fixedBase)U.push(0);sol.S.hinges.forEach(h=>{if(h.node>0&&!U.includes(h.node))U.push(h.node)});
+ const xFree=ac.rollerR&&!ac.cols&&ac.type!='fixed',dirs=xFree?[1]:[0,1],end=nn-1;
+ let th=[];
+ if(U.length){const dj=U.map(j=>integ(j,false)),A=dirs.map(c=>dj.map(d=>d[end][c])),b=dirs.map(c=>-d0[end][c]),n=U.length,M=Array.from({length:n},()=>Array(n).fill(0)),r=Array(n).fill(0);
+  for(let i=0;i<n;i++){for(let j=0;j<n;j++)for(let k=0;k<dirs.length;k++)M[i][j]+=A[k][i]*A[k][j];for(let k=0;k<dirs.length;k++)r[i]+=A[k][i]*b[k]}
+  const tr=M.reduce((s,row,i)=>s+row[i],0)||1;for(let i=0;i<n;i++)M[i][i]+=1e-12*tr;
+  /* Gaussian elimination */
+  for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];[r[i],r[p]]=[r[p],r[i]];for(let k=i+1;k<n;k++){const f=M[k][i]/M[i][i];for(let c=i;c<n;c++)M[k][c]-=f*M[i][c];r[k]-=f*r[i]}}
+  th=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=r[i];for(let c=i+1;c<n;c++)s-=M[i][c]*th[c];th[i]=s/M[i][i]}
+  const dd=U.map(j=>integ(j,false));return d0.map((p,k)=>[p[0]+th.reduce((s,t,u)=>s+t*dd[u][k][0],0),p[1]+th.reduce((s,t,u)=>s+t*dd[u][k][1],0)])}
+ return d0}
+
 /* ------------------------------------------------------------------ the full solution */
 function solve(src){
  const ac=JSON.parse(JSON.stringify(src));
@@ -181,7 +201,7 @@ function solve(src){
  return{ac,G,S,vars,A,states,stF,Fm,D0,X,freeNames,n,fin,F,U,dU,defl,Ld,pivots:st0.E,rhs0:rhsOf(Ld),
   checks:{sFx,sFy,sM,hingeM,mEnd,totV,totH},nn,tieOn}}
 
-window.ARCH={solve,build,initArch,archPoint,archY,archSlope,fm,q6,ES,SHAPES,TYPES,VDESC,VN};
+window.ARCH={deform,solve,build,initArch,archPoint,archY,archSlope,fm,q6,ES,SHAPES,TYPES,VDESC,VN};
 })();
 
 /* ====================================================================== UI, results and diagrams */
