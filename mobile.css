@@ -1,0 +1,127 @@
+/* STRUXA — phone layout (loaded only on screens up to 700px wide; laptop/desktop layout is untouched).
+   Selectors start with "html body" so they win over the styles injected later by learn.js / learn-quiz.js. */
+html body{font-size:15px;-webkit-text-size-adjust:100%;overflow-x:hidden}
+html body *{-webkit-tap-highlight-color:transparent}
+html body button,html body .chip,html body .stx-btn{min-height:40px}
+html body input,html body select{font-size:16px;min-height:42px;border-radius:10px;padding:8px 10px}  /* 16px: no zoom-in on focus (iOS) */
+html body input[type=checkbox]{min-height:0;width:20px;height:20px}
+html body input[type=range]{min-height:0}
+
+/* ---------- analysis: header = compact app bar ---------- */
+html body .top{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px 8px}
+html body #stx-homebtn{order:1;font-size:0;width:42px;min-height:42px;padding:0;justify-content:center;border-radius:12px}
+html body #stx-homebtn::before{content:"⌂";font-size:22px;line-height:1}
+html body .top .brand{order:2;flex:1;min-width:0;gap:8px}
+html body .top .brand svg{width:30px;height:30px}
+html body .top .brand h1{font-size:18px}
+html body #inst{order:3;font-size:0;width:42px;min-height:42px;padding:0;justify-content:center;border-radius:12px}
+html body #inst::before{content:"⤓";font-size:20px;line-height:1}
+html body .top .i18n-lang{order:4;min-height:42px;padding:0 12px;border-radius:12px}
+html body .top .seg{order:5;flex:0 0 calc(100% + 24px);width:calc(100% + 24px);margin:2px -12px 0;padding:2px 12px 4px;border:0;background:transparent;border-radius:0;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;max-width:none}
+html body .top .seg::-webkit-scrollbar{display:none}
+html body .top .seg button{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--bd);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13.5px;min-height:40px}
+html body .top .seg button.on{background:var(--ac);border-color:var(--ac);color:#111}
+html body .top .seg .sy{width:22px;height:14px;margin-right:6px}
+/* the Analyze button becomes a floating action bar */
+html body .top>button.pri{position:fixed;z-index:50;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));min-height:52px;border-radius:16px;font-size:17px;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.28);margin:0}
+html body .app{padding:10px 12px 96px;gap:12px}
+html body .ft{padding:0 14px 100px}
+html body .instmsg{margin:8px 12px}
+
+/* ---------- item bar: one scrolling row ---------- */
+html body .items{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:8px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body .items::-webkit-scrollbar{display:none}
+html body .items>*{flex:0 0 auto}
+html body .igap,html body .isep{display:none}
+html body .chip{padding:8px 14px;font-size:13.5px}
+html body .nm input{width:120px}
+
+/* ---------- cards and forms ---------- */
+html body .card{padding:12px;border-radius:14px;margin:0 0 10px}
+html body .card h3{font-size:15px}
+html body .in{position:static;max-height:none;overflow:visible}
+html body .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+html body .row>strong,html body .row>.chk,html body .row>p{grid-column:1/-1}
+html body .row label{min-width:0}
+html body .row input:not([type=checkbox]):not([type=range]),html body .row select{width:100%}
+html body .row input[type=range]{width:100%}
+html body .chk{justify-content:flex-start;gap:10px}
+html body .row>button{width:100%}
+html body #slabopt{display:contents}
+html body #slabopt label:has(select){grid-column:1/-1}
+html body label{font-size:12px}
+html body .ld{padding-top:10px;margin-top:10px}
+html body .chk{min-height:40px}
+html body .tw{margin:0 -4px;-webkit-overflow-scrolling:touch}
+html body .ft input{width:70px!important}
+html body .ft td,html body .ft th{padding:4px 5px}
+html body #tcv{border-radius:12px}
+html body #rpt input[type=file],html body #rpt input:not([type=date]){width:100%!important}
+html body #rpt .row{grid-template-columns:1fr}
+
+/* ---------- results ---------- */
+html body .app>section{min-width:0}
+html body #out h2{font-size:15.5px;margin:18px 0 8px}
+html body #out,html body #scene,html body #rpt{min-width:0;max-width:100%}
+html body #out .card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+html body #out .card>svg{min-width:680px}               /* diagrams keep their text readable: swipe sideways */
+html body table{font-size:12px}
+html body th,html body td{padding:6px 8px}
+html body #c3d{height:320px!important}
+html body #scene .row{grid-template-columns:1fr 1fr}
+html body #scene input[type=range]{width:100%!important}
+html body .empty{padding:36px 16px}
+
+/* ---------- start page and learning area ---------- */
+html body #stx-home{padding:22px 14px 34px;gap:20px;min-height:100svh}
+html body .stx-hero svg{width:64px;height:64px}
+html body .stx-hero h1{font-size:34px;letter-spacing:.12em}
+html body .stx-hero p{font-size:14px;padding:0 10px}
+html body .stx-choices{gap:12px}
+html body .stx-choice{padding:16px;border-radius:18px;gap:8px}
+html body .stx-choice .ic{height:64px}
+html body .stx-choice .ic svg{width:170px;height:64px}
+html body .stx-choice h2{font-size:19px}
+html body .stx-choice p{font-size:13.5px}
+html body .stx-choice .tags span{font-size:11px}
+html body .stx-bar{gap:8px;padding:8px 12px}
+html body .stx-bar .mini b{display:none}
+html body .stx-bar>.stx-btn:first-child{font-size:0;width:42px;padding:0;justify-content:center;border-radius:12px}
+html body .stx-bar>.stx-btn:first-child::before{content:"←";font-size:20px}
+html body .stx-bar h2{font-size:15px}
+html body .stx-bar .i18n-lang{min-height:42px;padding:0 12px;border-radius:12px}
+html body .stx-wrap{padding:12px 12px 110px}
+html body .stx-hubhead h1{font-size:24px}
+html body .stx-hubhead p{font-size:13.5px}
+html body .stx-cards{gap:12px}
+html body .stx-card{padding:14px;border-radius:16px;flex-direction:row;flex-wrap:wrap;align-items:center}
+html body .stx-card .ic{width:92px;height:70px;flex:none}
+html body .stx-card .ic svg{width:80px;height:56px}
+html body .stx-card .stx-badge{order:2}
+html body .stx-card h3{flex:1 1 55%;font-size:16.5px;order:1}
+html body .stx-card p{flex:1 1 100%;order:3;font-size:13px}
+html body .stx-top{gap:8px;margin-bottom:8px}
+html body .stx-dots{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:4px 2px}
+html body .stx-dots::-webkit-scrollbar{display:none}
+html body .stx-dots button{flex:0 0 auto;width:9px;height:9px;min-height:0}
+html body #stx-fs{display:none}
+html body .stx-slide{padding:14px;border-radius:16px}
+html body .stx-slide h2{font-size:23px}
+html body .stx-lead{font-size:14.5px}
+html body .stx-grid{gap:14px}
+html body .stx-tabs button{min-height:38px}
+html body .stx-3d canvas{aspect-ratio:4/3}
+html body .stx-fact div{font-size:14px}
+html body .stx-eq{font-size:14px}
+/* previous / next stay under the thumb */
+html body .stx-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -6px 20px rgba(0,0,0,.08);gap:10px}
+html body .stx-nav .stx-count{display:none}
+html body .stx-nav .stx-btn{flex:1;justify-content:center;min-height:48px;border-radius:14px;font-size:15px}
+html body .stx-car:fullscreen .stx-nav{position:static}
+
+/* ---------- quizzes ---------- */
+html body .qz-box{padding:14px;border-radius:16px}
+html body .qz-q{font-size:18px}
+html body .qz-opt{padding:12px;font-size:15px;min-height:48px}
+html body .qz-row .stx-btn{flex:1;justify-content:center}
+html body .qz-card{padding:14px}
